@@ -1,0 +1,60 @@
+<!doctype html>
+  <html lang="en">
+  <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tower Balance Kit</title>
+<style>
+body { font: 16px system-ui, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+main { max-width: 920px; margin: auto; padding: 2rem 1rem; }
+h1 { margin-bottom: .25rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .card { background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 1.25rem; }
+        label { display: block; margin: .8rem 0; }
+input { display: block; box-sizing: border-box; width: 100%; padding: .6rem; margin-top: .3rem; border: 1px solid #94a3b8; border-radius: 6px; font: inherit; }
+.result { color: #a7f3d0; font-weight: 600; line-height: 1.5; }
+  .note { color: #cbd5e1; line-height: 1.5; }
+  </style>
+  </head>
+  <body>
+  <main>
+  <h1>Tower Balance Kit</h1>
+<p class="note">Compare two towers using sustained damage and cost efficiency. Edit the values to update the results.</p>
+  <div class="grid">
+  <section class="card">
+  <h2>Tower A</h2>
+<label>Damage per hit <input class="damage" type="number" min="0" step="any" value="10"></label>
+  <label>Seconds between hits <input class="cooldown" type="number" min="0.001" step="any" value="1"></label>
+  <label>Total cost <input class="cost" type="number" min="0.001" step="any" value="500"></label>
+  <p class="result" aria-live="polite"></p>
+  </section>
+  <section class="card">
+  <h2>Tower B</h2>
+<label>Damage per hit <input class="damage" type="number" min="0" step="any" value="20"></label>
+  <label>Seconds between hits <input class="cooldown" type="number" min="0.001" step="any" value="2"></label>
+  <label>Total cost <input class="cost" type="number" min="0.001" step="any" value="800"></label>
+  <p class="result" aria-live="polite"></p>
+  </section>
+  </div>
+  <p class="note">DPS is damage divided by seconds between hits. Efficiency is DPS per 1,000 cost. This simple model ignores range, splash, targeting, buffs and downtime. Include upgrade costs in the total when comparing upgraded towers.</p>
+  </main>
+  <script>
+  function update(card) {
+const damage = card.querySelector(".damage").valueAsNumber;
+  const cooldown = card.querySelector(".cooldown").valueAsNumber;
+  const cost = card.querySelector(".cost").valueAsNumber;
+  const result = card.querySelector(".result");
+  if (![damage, cooldown, cost].every(Number.isFinite) || damage < 0 || cooldown <= 0 || cost <= 0) {
+result.textContent = "Enter non-negative damage and positive cooldown and cost.";
+    return;
+  }
+  const dps = damage / cooldown;
+  result.textContent = "DPS: " + dps.toFixed(2) + " | DPS per 1,000 cost: " + (dps * 1000 / cost).toFixed(2);
+}
+document.querySelectorAll(".card").forEach((card) => {
+card.addEventListener("input", () => update(card));
+update(card);
+});
+</script>
+  </body>
+  </html>
